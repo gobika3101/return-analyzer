@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Return Analyzer — AI Product Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+<style>
+.risk-high { color: #ff4d6d; }
+.risk-med  { color: #ffc947; }
+.risk-low  { color: #00e5a0; }
+.issue-card { border-left-width: 4px; border-left-style: solid; }
+</style>
+</head>
+<body>
+<div class="ai-bg"><div class="ai-grid"></div><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="particles"></div></div>
+<nav>
+  <a href="/" class="nav-logo">&#128230; Return<em>Analyzer</em> <span class="nav-badge">AI</span></a>
+  <div class="nav-steps">
+    <a href="/" class="nav-step done">Home</a>
+    <a href="/upload" class="nav-step done">Upload</a>
+    <a href="/analysis" class="nav-step active">Analysis</a>
+    <a href="/visualization" class="nav-step">Insights</a>
+    <a href="/recommendations" class="nav-step">Recommendations</a>
+    <a href="/agent" class="nav-step">AI Agent</a>
+  </div>
+  <span style="font-size:.82rem;color:#526480">Step 3 of 6</span>
+</nav>
+
+<div class="page">
+  <div style="max-width:1200px;margin:0 auto;padding:28px 24px 16px">
+    <a href="/upload" class="back-link">&#8592; Back to Upload</a>
+  </div>
+
+  {% if data %}
+  <div class="analysis-layout">
+
+    <!-- LEFT COLUMN -->
+    <div>
+      <div class="product-img-card fi">
+        <div class="card-title">&#128230; Product Image</div>
+        <div class="product-img-wrap" id="imgWrap">
+          {% if data.image_url %}
+            <img src="{{ data.image_url }}" alt="Product" id="prodImg">
+          {% else %}
+            <div class="no-img-ph">&#128230;</div>
+          {% endif %}
+        </div>
+
+        <div style="margin-top:16px">
+          <div class="risk-card">
+            <div class="risk-label">Return Risk Score</div>
+            <div class="risk-score" id="riskScore">{{ data.risk_score }}%</div>
+            <div class="risk-level" id="riskLevel">{{ data.risk_level }} Risk</div>
+          </div>
+        </div>
+
+        <div class="info-box" style="margin-top:14px">
+          <div class="info-box-label">Product Category</div>
+          <div class="info-box-val" id="catVal">{{ data.category }}</div>
+        </div>
+
+        <div class="info-box" style="margin-top:10px">
+          <div class="info-box-label">Reviews Analyzed</div>
+          <div class="info-box-val" id="reviewVal" style="color:#ff7b2e">
+            {{ data.total_reviews }} total &middot; {{ data.neg_reviews }} negative
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div>
+      <div class="s-label fi">Module 3 &mdash; AI Analysis</div>
+      <h2 class="s-title fi2" style="font-size:clamp(1.5rem,3vw,2.1rem);margin-bottom:6px">Detected Return Issues</h2>
+      <p class="fi3" style="color:#526480;margin-bottom:24px;font-size:.9rem">
+        AI has analyzed the product category and identified the most probable return complaint patterns.
+      </p>
+
+      <div class="issues-list" id="issuesList">
+        {% for issue in data.issues %}
+        <div class="issue-card fi"
+             data-color="{{ issue.color }}"
+             data-pct="{{ issue.pct }}"
+             data-delay="{{ loop.index0 }}">
+          <div class="issue-header">
+            <div class="issue-name">
+              <span>{{ issue.emoji }}</span>
+              <span>{{ issue.name }}</span>
+            </div>
+            <div class="issue-pct" data-color="{{ issue.color }}">{{ issue.pct }}%</div>
+          </div>
+          <div class="issue-bar-track">
+            <div class="issue-bar-fill" data-w="{{ issue.pct }}" data-color="{{ issue.color }}"></div>
+          </div>
+          <div class="issue-rec">&#128161; {{ issue.rec }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+
+  {% else %}
+  <div style="text-align:center;padding:80px 24px">
+    <div style="font-size:3rem;margin-bottom:16px">&#128230;</div>
+    <div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700;color:#eef4ff;margin-bottom:10px">No Analysis Found</div>
+    <p style="color:#526480;margin-bottom:24px">Please start by uploading a product image URL.</p>
+    <a href="/upload" class="btn-primary">&#8594; Go to Upload</a>
+  </div>
+  {% endif %}
+
+  <div class="nav-arrows">
+    <a href="/upload" class="nav-prev">&#8592; Previous</a>
+    <a href="/visualization" class="nav-next">Next &#8594;</a>
+  </div>
+</div>
+
+<footer style="position:relative;z-index:1">
+  <strong>Return<em>Analyzer</em> AI</strong> &middot; Module 3 of 6
+</footer>
+
+<script src="/static/js/script.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  // Apply dynamic colors via JS (avoids Jinja inside style= errors)
+  var riskLevel = "{{ data.risk_level if data else '' }}";
+  var scoreEl   = document.getElementById('riskScore');
+  var levelEl   = document.getElementById('riskLevel');
+  if (scoreEl && levelEl) {
+    if (riskLevel === 'High')        { scoreEl.style.color = '#ff4d6d'; levelEl.style.color = '#ff4d6d'; }
+    else if (riskLevel === 'Medium') { scoreEl.style.color = '#ffc947'; levelEl.style.color = '#ffc947'; }
+    else                             { scoreEl.style.color = '#00e5a0'; levelEl.style.color = '#00e5a0'; }
+  }
+
+  var catEl = document.getElementById('catVal');
+  if (catEl) {
+    catEl.style.cssText = "font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:#eef4ff;text-transform:capitalize";
+  }
+
+  var imgEl = document.getElementById('prodImg');
+  if (imgEl) {
+    imgEl.style.cssText = 'width:100%;height:100%;object-fit:contain';
+    imgEl.onerror = function () {
+      this.parentElement.innerHTML = '<div style="font-size:3rem;text-align:center;color:#526480;padding:40px">&#128230;</div>';
+    };
+  }
+
+  // Apply border-left colors to issue cards
+  var cards = document.querySelectorAll('.issue-card[data-color]');
+  cards.forEach(function (card) {
+    var color = card.getAttribute('data-color');
+    var delay = card.getAttribute('data-delay');
+    card.style.borderLeftColor = color;
+    card.style.animationDelay  = (delay * 0.08) + 's';
+  });
+
+  // Apply issue percentage text colors
+  var pctEls = document.querySelectorAll('.issue-pct[data-color]');
+  pctEls.forEach(function (el) {
+    el.style.color = el.getAttribute('data-color');
+  });
+
+  // Animate bars
+  setTimeout(function () {
+    var fills = document.querySelectorAll('.issue-bar-fill[data-color]');
+    fills.forEach(function (fill) {
+      fill.style.background = fill.getAttribute('data-color');
+      fill.style.width      = fill.getAttribute('data-w') + '%';
+    });
+  }, 400);
+
+});
+</script>
+</body>
+</html>

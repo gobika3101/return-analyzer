@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Return Analyzer — Issue Visualization</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="ai-bg"><div class="ai-grid"></div><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="particles"></div></div>
+<nav>
+  <a href="/" class="nav-logo">&#128230; Return<em>Analyzer</em> <span class="nav-badge">AI</span></a>
+  <div class="nav-steps">
+    <a href="/" class="nav-step done">Home</a>
+    <a href="/upload" class="nav-step done">Upload</a>
+    <a href="/analysis" class="nav-step done">Analysis</a>
+    <a href="/visualization" class="nav-step active">Insights</a>
+    <a href="/recommendations" class="nav-step">Recommendations</a>
+    <a href="/agent" class="nav-step">AI Agent</a>
+  </div>
+  <span style="font-size:.82rem;color:#526480">Step 4 of 6</span>
+</nav>
+
+<div class="page">
+  <div class="viz-layout">
+    <a href="/analysis" class="back-link" style="margin-bottom:28px;display:inline-flex">&#8592; Back to Analysis</a>
+
+    {% if data %}
+
+    <div class="s-label fi">Module 4 &mdash; Visualization</div>
+    <h2 class="s-title fi2" style="font-size:clamp(1.5rem,3vw,2.1rem);margin-bottom:24px">Issue Distribution Dashboard</h2>
+
+    <!-- METRIC CARDS — colors applied via JS -->
+    <div class="metrics-row fi3">
+      <div class="metric-card">
+        <div class="metric-val" id="mv-total">{{ data.total_reviews }}</div>
+        <div class="metric-lbl">Total Reviews</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val" id="mv-neg">{{ data.neg_reviews }}</div>
+        <div class="metric-lbl">Negative Reviews</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val" id="mv-rate">{{ data.neg_rate }}%</div>
+        <div class="metric-lbl">Negative Rate</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val" id="mv-cats">{{ data.issues | length }}</div>
+        <div class="metric-lbl">Categories Found</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val" id="mv-risk">{{ data.risk_score }}%</div>
+        <div class="metric-lbl">Risk Score</div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="chart-row fi4">
+      <div class="chart-card">
+        <div class="card-title">&#129383; Complaint Distribution</div>
+        <div class="pie-wrap">
+          <canvas id="pieChart"></canvas>
+          <div class="pie-center">
+            <div class="pie-center-n">{{ data.total_reviews }}</div>
+            <div class="pie-center-l">reviews</div>
+          </div>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="card-title">&#128202; Issue Intensity</div>
+        <div style="position:relative;height:280px">
+          <canvas id="barChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- BREAKDOWN — colors applied via JS data attributes -->
+    <div class="fi5">
+      <div class="card-title" style="font-size:1.1rem;margin-bottom:16px">&#128269; Detailed Breakdown</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px" id="breakdownGrid">
+        {% for issue in data.issues %}
+        <div class="breakdown-tile"
+             data-color="{{ issue.color }}"
+             data-neg="{{ data.neg_reviews }}"
+             data-pct="{{ issue.pct }}">
+          <div class="bd-emoji">{{ issue.emoji }}</div>
+          <div class="bd-name">{{ issue.name }}</div>
+          <div class="bd-pct" data-color="{{ issue.color }}">{{ issue.pct }}%</div>
+          <div class="bd-count" data-neg="{{ data.neg_reviews }}" data-pct="{{ issue.pct }}">
+            {{ (data.neg_reviews * issue.pct // 100) }} reviews
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% else %}
+    <div style="text-align:center;padding:80px 24px">
+      <div style="font-size:3rem;margin-bottom:16px">&#128202;</div>
+      <div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700;color:#eef4ff;margin-bottom:10px">No Data Found</div>
+      <p style="color:#526480;margin-bottom:24px">Please upload a product image URL first.</p>
+      <a href="/upload" class="btn-primary">&#8594; Go to Upload</a>
+    </div>
+    {% endif %}
+
+    <div class="nav-arrows">
+      <a href="/analysis" class="nav-prev">&#8592; Previous</a>
+      <a href="/recommendations" class="nav-next">Next &#8594;</a>
+    </div>
+  </div>
+</div>
+
+<footer style="position:relative;z-index:1">
+  <strong>Return<em>Analyzer</em> AI</strong> &middot; Module 4 of 6
+</footer>
+
+<!-- Pass data to JS safely via JSON in a script tag -->
+<script id="issueData" type="application/json">
+  {{ data.issues | tojson if data else '[]' }}
+</script>
+
+<script src="/static/js/script.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  // Read issues from embedded JSON — no Jinja inside JS
+  var issueDataEl = document.getElementById('issueData');
+  var ISSUES = [];
+  if (issueDataEl) {
+    try { ISSUES = JSON.parse(issueDataEl.textContent); } catch(e) {}
+  }
+  if (!ISSUES || ISSUES.length === 0) return;
+
+  // Apply metric card colors
+  var mvColors = {
+    'mv-total': '#00c8ff',
+    'mv-neg':   '#ff4d6d',
+    'mv-rate':  '#ff7b2e',
+    'mv-cats':  '#7c5cfc',
+  };
+  Object.keys(mvColors).forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.style.color = mvColors[id];
+  });
+
+  // Risk score color
+  var riskEl = document.getElementById('mv-risk');
+  var riskLevel = "{{ data.risk_level if data else '' }}";
+  if (riskEl) {
+    if (riskLevel === 'High')        riskEl.style.color = '#ff4d6d';
+    else if (riskLevel === 'Medium') riskEl.style.color = '#ffc947';
+    else                             riskEl.style.color = '#00e5a0';
+  }
+
+  // Apply breakdown tile colors
+  document.querySelectorAll('.breakdown-tile').forEach(function (tile) {
+    var color = tile.getAttribute('data-color');
+    tile.style.cssText = 'background:linear-gradient(135deg,#0d2040,#102448);border:1px solid rgba(30,111,255,0.15);border-radius:14px;padding:18px;border-left:4px solid ' + color;
+    var pctEl = tile.querySelector('.bd-pct');
+    if (pctEl) pctEl.style.color = color;
+  });
+
+  // PIE CHART
+  var pieCtx = document.getElementById('pieChart');
+  if (pieCtx) {
+    new Chart(pieCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ISSUES.map(function (i) { return i.name; }),
+        datasets: [{
+          data:            ISSUES.map(function (i) { return i.pct; }),
+          backgroundColor: ISSUES.map(function (i) { return i.color; }),
+          borderColor:     '#0d2040',
+          borderWidth:     3,
+          hoverBorderWidth:5
+        }]
+      },
+      options: {
+        cutout: '62%',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function (ctx) { return ctx.label + ': ' + ctx.parsed + '%'; }
+            }
+          }
+        },
+        animation: { animateRotate: true, duration: 1400 }
+      }
+    });
+  }
+
+  // LEGEND
+  var lg = document.getElementById('legend');
+  if (lg) {
+    ISSUES.forEach(function (i) {
+      var item = document.createElement('div');
+      item.className = 'legend-item';
+      item.innerHTML =
+        '<div class="legend-dot" style="background:' + i.color + '"></div>' +
+        '<div class="legend-name">' + i.emoji + ' ' + i.name + '</div>' +
+        '<div class="legend-pct" style="color:' + i.color + '">' + i.pct + '%</div>';
+      lg.appendChild(item);
+    });
+  }
+
+  // BAR CHART
+  var barCtx = document.getElementById('barChart');
+  if (barCtx) {
+    new Chart(barCtx, {
+      type: 'bar',
+      data: {
+        labels: ISSUES.map(function (i) {
+          return i.name.length > 14 ? i.name.slice(0, 14) + '\u2026' : i.name;
+        }),
+        datasets: [{
+          label:           'Complaint %',
+          data:            ISSUES.map(function (i) { return i.pct; }),
+          backgroundColor: ISSUES.map(function (i) { return i.color + 'cc'; }),
+          borderColor:     ISSUES.map(function (i) { return i.color; }),
+          borderWidth:     2,
+          borderRadius:    7
+        }]
+      },
+      options: {
+        responsive:           true,
+        maintainAspectRatio:  false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: {
+            ticks: { color: '#526480', font: { size: 11 } },
+            grid:  { color: 'rgba(255,255,255,.04)' }
+          },
+          y: {
+            ticks: {
+              color:    '#526480',
+              callback: function (v) { return v + '%'; }
+            },
+            grid: { color: 'rgba(255,255,255,.04)' },
+            max:  50
+          }
+        }
+      }
+    });
+  }
+
+});
+</script>
+
+<!-- Styles for breakdown tiles (no dynamic values in CSS) -->
+<style>
+.breakdown-tile .bd-emoji { font-size:1.5rem;margin-bottom:8px; }
+.breakdown-tile .bd-name  { font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;color:#eef4ff;margin-bottom:5px; }
+.breakdown-tile .bd-pct   { font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800; }
+.breakdown-tile .bd-count { font-size:.76rem;color:#526480;margin-top:3px; }
+.back-link {
+  display:inline-flex;align-items:center;gap:7px;
+  background:rgba(13,32,64,.7);border:1px solid rgba(30,111,255,0.15);
+  color:#526480;padding:8px 18px;border-radius:9px;
+  font-size:.83rem;font-weight:600;text-decoration:none;transition:all .2s;
+}
+.back-link:hover { color:#00c8ff; }
+.info-box { background:rgba(5,13,26,.4);border-radius:10px;padding:14px; }
+.info-box-label { font-size:.7rem;text-transform:uppercase;letter-spacing:1.5px;color:#526480;margin-bottom:8px; }
+.info-box-val   { font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:#eef4ff; }
+.no-img-ph { font-size:3rem;text-align:center;color:#526480;padding:40px; }
+</style>
+</body>
+</html>

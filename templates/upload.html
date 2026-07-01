@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Return Analyzer — Upload Image URL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="ai-bg"><div class="ai-grid"></div><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="particles"></div></div>
+<nav>
+  <a href="/" class="nav-logo">📦 Return<em>Analyzer</em> <span class="nav-badge">AI</span></a>
+  <div class="nav-steps">
+    <a href="/" class="nav-step done">Home</a>
+    <a href="/upload" class="nav-step active">Upload</a>
+    <a href="/analysis" class="nav-step">Analysis</a>
+    <a href="/visualization" class="nav-step">Insights</a>
+    <a href="/recommendations" class="nav-step">Recommendations</a>
+    <a href="/agent" class="nav-step">AI Agent</a>
+  </div>
+  <span style="font-size:.82rem;color:var(--muted)">Step 2 of 6</span>
+</nav>
+<div class="page">
+  <div class="upload-wrap">
+    <a href="/" style="display:inline-flex;align-items:center;gap:7px;background:rgba(13,32,64,.7);border:1px solid var(--border);color:var(--muted);padding:8px 18px;border-radius:9px;font-size:.83rem;font-weight:600;text-decoration:none;transition:all .2s;margin-bottom:36px" onmouseover="this.style.color='var(--cyan)'" onmouseout="this.style.color='var(--muted)'">← Back to Home</a>
+    <div class="s-label fi">Module 2 — Image Input</div>
+    <h1 class="s-title fi2" style="font-size:clamp(1.8rem,4vw,2.6rem);margin-bottom:10px">Paste Product Image URL</h1>
+    <p class="fi3" style="color:var(--muted);margin-bottom:36px;line-height:1.65">Paste any product image URL from Amazon, Flipkart, Instagram, or any public image source. Our AI will analyze the product and predict return issues.</p>
+    <div class="upload-card fi4">
+      <div class="platform-badge" id="platBadge"></div>
+      <div class="img-preview" id="imgPreview"><div class="img-placeholder" id="imgPH">🖼️</div></div>
+      <input type="url" id="urlInput" class="url-input" placeholder="https://m.media-amazon.com/images/I/..." oninput="previewImage()" autocomplete="off" spellcheck="false">
+      <button class="btn-primary" id="analyzeBtn" onclick="startAnalysis()" style="width:100%;justify-content:center;padding:15px;font-size:1.05rem">🚀 &nbsp;START AI ANALYSIS</button>
+      <div class="loading-bar" id="loadBar"><div class="loading-fill" id="loadFill"></div></div>
+      <div style="text-align:center;color:var(--muted);font-size:.88rem;margin-top:10px;display:none" id="loadTxt">Fetching product image...</div>
+      <div class="error-box" id="errBox"></div>
+    </div>
+    <div style="margin-top:24px;background:rgba(13,32,64,.5);border:1px solid var(--border);border-radius:14px;padding:20px" class="fi5">
+      <div style="font-size:.78rem;color:var(--orange);font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px">Supported Sources</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <span style="background:rgba(255,153,0,.1);border:1px solid rgba(255,153,0,.25);color:#ffa500;padding:5px 14px;border-radius:100px;font-size:.8rem;font-weight:600">🛒 Amazon</span>
+        <span style="background:rgba(40,116,240,.1);border:1px solid rgba(40,116,240,.25);color:#4a90e2;padding:5px 14px;border-radius:100px;font-size:.8rem;font-weight:600">🛍️ Flipkart</span>
+        <span style="background:rgba(225,48,108,.1);border:1px solid rgba(225,48,108,.25);color:#e1306c;padding:5px 14px;border-radius:100px;font-size:.8rem;font-weight:600">📸 Instagram</span>
+        <span style="background:rgba(0,200,255,.1);border:1px solid rgba(0,200,255,.25);color:var(--cyan);padding:5px 14px;border-radius:100px;font-size:.8rem;font-weight:600">🌐 Any Public Image</span>
+      </div>
+    </div>
+    <div class="nav-arrows">
+      <a href="/" class="nav-prev">← Previous</a>
+      <button class="nav-next" onclick="startAnalysis()">Next →</button>
+    </div>
+  </div>
+</div>
+<footer style="position:relative;z-index:1"><strong>Return<em>Analyzer</em> AI</strong> · Module 2 of 6</footer>
+<script src="/static/js/script.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const lt=document.getElementById('loadTxt');
+  if(lt)lt.style.display='block';
+});
+</script>
+</body></html>

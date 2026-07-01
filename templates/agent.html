@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Return Analyzer — AI Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="ai-bg"><div class="ai-grid"></div><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="particles"></div></div>
+<nav>
+  <a href="/" class="nav-logo">📦 Return<em>Analyzer</em> <span class="nav-badge">AI</span></a>
+  <div class="nav-steps">
+    <a href="/" class="nav-step done">Home</a>
+    <a href="/upload" class="nav-step done">Upload</a>
+    <a href="/analysis" class="nav-step done">Analysis</a>
+    <a href="/visualization" class="nav-step done">Insights</a>
+    <a href="/recommendations" class="nav-step done">Recommendations</a>
+    <a href="/agent" class="nav-step active">AI Agent</a>
+  </div>
+  <span style="font-size:.82rem;color:var(--green)">✅ Step 6 of 6</span>
+</nav>
+<div class="page">
+  <div class="agent-layout">
+    <a href="/recommendations" style="display:inline-flex;align-items:center;gap:7px;background:rgba(13,32,64,.7);border:1px solid var(--border);color:var(--muted);padding:8px 18px;border-radius:9px;font-size:.83rem;font-weight:600;text-decoration:none;transition:all .2s;margin-bottom:28px" onmouseover="this.style.color='var(--cyan)'" onmouseout="this.style.color='var(--muted)'">← Back to Recommendations</a>
+
+    <div class="s-label fi">Module 6 — Intelligent AI Agent</div>
+    <h2 class="s-title fi2" style="font-size:clamp(1.5rem,3vw,2.1rem);margin-bottom:24px">Return Analyzer Agent</h2>
+
+    <!-- AGENT HEADER -->
+    <div class="agent-header-card fi3">
+      <div class="agent-avatar">🤖</div>
+      <div style="flex:1">
+        <div class="agent-name">Return Analyzer Agent</div>
+        <div class="agent-status"><span class="agent-dot"></span>Active · Analyzing {{ data.neg_reviews }} negative reviews</div>
+        <div style="font-size:.87rem;color:var(--text);margin-top:10px;line-height:1.6">
+          I analyzed <strong style="color:var(--orange)">{{ data.neg_reviews }} negative reviews</strong> for this <strong style="color:var(--white)">{{ data.category }}</strong> product.
+          The major issue is <strong style="color:var(--orange)">{{ data.top_issue }}</strong> at {{ data.issues[0].pct }}% of all complaints.
+          Return risk is <strong class="{% if data.risk_level=='High' %}r-high{% elif data.risk_level=='Medium' %}r-med{% else %}r-low{% endif %}">{{ data.risk_level }}</strong> at {{ data.risk_score }}%.
+        </div>
+      </div>
+    </div>
+
+    <!-- INSIGHT CARDS -->
+    <div class="insight-grid fi4">
+      <div class="insight-card">
+        <div class="insight-label">Top Issue</div>
+        <div class="insight-val" style="color:var(--orange)">{{ data.top_issue }}</div>
+        <div class="insight-sub">{{ data.issues[0].pct }}% of complaints</div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-label">Return Risk</div>
+        <div class="insight-val {% if data.risk_level=='High' %}r-high{% elif data.risk_level=='Medium' %}r-med{% else %}r-low{% endif %}">{{ data.risk_score }}%</div>
+        <div class="insight-sub">{{ data.risk_level }} risk level</div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-label">Negative Reviews</div>
+        <div class="insight-val" style="color:var(--red)">{{ data.neg_reviews }}</div>
+        <div class="insight-sub">out of {{ data.total_reviews }} total</div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-label">Est. Monthly Loss</div>
+        <div class="insight-val" style="color:var(--gold)">₹{{ (data.neg_reviews * 800)|int }}</div>
+        <div class="insight-sub">at ₹800/return avg</div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-label">Fix Priority</div>
+        <div class="insight-val" style="color:var(--green);font-size:1rem">{{ data.issues[0].name[:18] }}</div>
+        <div class="insight-sub">Highest impact fix</div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-label">Potential Saving</div>
+        <div class="insight-val" style="color:var(--cyan)">₹{{ (data.neg_reviews * 800 * 45 // 100)|int }}</div>
+        <div class="insight-sub">fixing top 2 issues</div>
+      </div>
+    </div>
+
+    <!-- AI CHAT -->
+    <div class="chat-card fi5">
+      <div class="card-title">💬 Ask the AI Agent</div>
+      <div class="quick-btns">
+        <button class="qbtn" onclick="sendQuick('What should I fix first?')">What to fix first?</button>
+        <button class="qbtn" onclick="sendQuick('What is the biggest issue?')">Biggest issue?</button>
+        <button class="qbtn" onclick="sendQuick('How can I reduce returns?')">Reduce returns?</button>
+        <button class="qbtn" onclick="sendQuick('What is the ROI of fixing this?')">ROI estimate</button>
+        <button class="qbtn" onclick="sendQuick('How should I fix the listing?')">Fix listing</button>
+        <button class="qbtn" onclick="sendQuick('What packaging improvements should I make?')">Packaging fix</button>
+      </div>
+      <div class="chat-messages" id="chatMsgs">
+        <div class="msg bot">
+          👋 Hello! I am the <strong>Return Analyzer Agent</strong>.<br><br>
+          I have analyzed <strong>{{ data.neg_reviews }} negative reviews</strong> for this <strong>{{ data.category }}</strong> product.<br><br>
+          🔴 Top issue: <strong>{{ data.top_issue }}</strong> ({{ data.issues[0].pct }}%)<br>
+          ⚠️ Return risk: <strong>{{ data.risk_score }}% ({{ data.risk_level }})</strong><br>
+          💸 Est. monthly loss: <strong>₹{{ (data.neg_reviews * 800)|int }}</strong><br><br>
+          Ask me anything — fix priorities, ROI, quality improvements, or listing changes.
+        </div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" class="chat-input" placeholder="Ask about fixes, ROI, quality, packaging..." onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="chat-send" onclick="sendChat()">Send ↗</button>
+      </div>
+    </div>
+
+    <!-- COMPLETE FLOW BUTTON -->
+    <div style="text-align:center;margin-top:32px;padding:28px;background:linear-gradient(135deg,rgba(255,123,46,.08),rgba(30,111,255,.06));border:1px solid rgba(255,123,46,.2);border-radius:18px">
+      <div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--white);margin-bottom:8px">🎉 Analysis Complete!</div>
+      <div style="color:var(--muted);font-size:.9rem;margin-bottom:20px">You have completed all 6 modules of the Return Analyzer platform.</div>
+      <a href="/upload" class="btn-primary" style="margin-right:12px">🔄 Analyze Another Product</a>
+      <a href="/" class="btn-outline">🏠 Back to Home</a>
+    </div>
+
+    <div class="nav-arrows">
+      <a href="/recommendations" class="nav-prev">← Previous</a>
+      <a href="/" class="nav-next">🏠 Home</a>
+    </div>
+  </div>
+</div>
+<footer style="position:relative;z-index:1"><strong>Return<em>Analyzer</em> AI</strong> · Module 6 of 6 · Analysis Complete</footer>
+<script src="/static/js/script.js"></script>
+</body></html>

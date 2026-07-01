@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Return Analyzer - AI Recommendations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+<style>
+.rec-card-inner {
+  background: linear-gradient(135deg, var(--card), var(--card2));
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px;
+  border-left-width: 4px;
+  border-left-style: solid;
+  border-left-color: #1e6fff;
+  transition: transform 0.28s, box-shadow 0.28s;
+  animation: fadeUp 0.5s ease both;
+  margin-bottom: 0;
+}
+.rec-card-inner:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+}
+.rec-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.impact-pill {
+  padding: 3px 11px;
+  border-radius: 100px;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  display: inline-block;
+}
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px,1fr));
+  gap: 16px;
+}
+.summary-item {
+  text-align: center;
+}
+.summary-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.summary-lbl {
+  font-size: .78rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.no-data-wrap {
+  text-align: center;
+  padding: 80px 24px;
+}
+.no-data-icon {
+  font-size: 3rem;
+  margin-bottom: 16px;
+}
+.no-data-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 10px;
+}
+.no-data-sub {
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+</style>
+</head>
+<body>
+
+<div class="ai-bg">
+  <div class="ai-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="particles"></div>
+</div>
+
+<nav>
+  <a href="/" class="nav-logo">
+    &#128230; Return<em>Analyzer</em>
+    <span class="nav-badge">AI</span>
+  </a>
+  <div class="nav-steps">
+    <a href="/" class="nav-step done">Home</a>
+    <a href="/upload" class="nav-step done">Upload</a>
+    <a href="/analysis" class="nav-step done">Analysis</a>
+    <a href="/visualization" class="nav-step done">Insights</a>
+    <a href="/recommendations" class="nav-step active">Recommendations</a>
+    <a href="/agent" class="nav-step">AI Agent</a>
+  </div>
+  <span style="font-size:.82rem;color:var(--muted)">Step 5 of 6</span>
+</nav>
+
+<div class="page">
+  <div class="recs-layout">
+
+    <a href="/visualization" class="back-link"
+      onmouseover="this.style.color='var(--cyan)'"
+      onmouseout="this.style.color='var(--muted)'">
+      &#8592; Back to Visualization
+    </a>
+
+    {% if data %}
+
+    <div class="s-label fi">Module 5 - AI Recommendations</div>
+    <h2 class="s-title fi2" style="font-size:clamp(1.5rem,3vw,2.1rem);margin-bottom:6px">
+      Actionable Business Recommendations
+    </h2>
+    <p class="fi3" style="color:var(--muted);margin-bottom:24px;line-height:1.65">
+      AI-generated, ROI-driven fixes for every complaint category.
+      Implement these in priority order to maximize return reduction.
+    </p>
+
+    <div class="top-rec-banner fi4">
+      <div class="trb-icon">&#11088;</div>
+      <div>
+        <div class="trb-label">Top Priority Recommendation</div>
+        <div class="trb-text">{{ data.top_rec }}</div>
+      </div>
+    </div>
+
+    <div class="rec-grid" id="recGrid">
+      {% for issue in data.issues %}
+      <div class="rec-card-inner fi"
+        data-color="{{ issue.color }}"
+        data-pct="{{ issue.pct }}"
+        data-idx="{{ loop.index0 }}">
+        <div class="rec-icon">{{ issue.emoji }}</div>
+        <div class="rec-title">{{ issue.name }}</div>
+        <div class="rec-text">{{ issue.rec }}</div>
+        <div class="rec-footer">
+          <span class="impact-pill" data-idx="{{ loop.index0 }}">
+            {% if loop.index0 == 0 %}High Impact
+            {% elif loop.index0 == 1 %}High Impact
+            {% elif loop.index0 == 2 %}Medium Impact
+            {% elif loop.index0 == 3 %}Medium Impact
+            {% else %}Low Impact
+            {% endif %}
+          </span>
+          <span class="pct-label" data-color="{{ issue.color }}">
+            {{ issue.pct }}% complaints
+          </span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="fi5" style="background:linear-gradient(135deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:18px;padding:28px;margin-top:28px">
+      <div class="card-title" style="margin-bottom:18px">
+        &#128200; Expected Impact Summary
+      </div>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-val" style="color:var(--green)">40-55%</div>
+          <div class="summary-lbl">Potential Return Reduction</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-val" style="color:var(--orange)" id="savingsVal">
+            &#8377;0
+          </div>
+          <div class="summary-lbl">Est. Monthly Savings</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-val" style="color:var(--cyan)" id="fixCount">0</div>
+          <div class="summary-lbl">Fix Actions Identified</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-val" style="color:var(--purple)">2-3 wks</div>
+          <div class="summary-lbl">Implementation Time</div>
+        </div>
+      </div>
+    </div>
+
+    {% else %}
+
+    <div class="no-data-wrap">
+      <div class="no-data-icon">&#128161;</div>
+      <div class="no-data-title">No Data Found</div>
+      <p class="no-data-sub">Please start by uploading a product image URL.</p>
+      <a href="/upload" class="btn-primary">&#8594; Go to Upload</a>
+    </div>
+
+    {% endif %}
+
+    <div class="nav-arrows">
+      <a href="/visualization" class="nav-prev">&#8592; Previous</a>
+      <a href="/agent" class="nav-next">Next &#8594;</a>
+    </div>
+
+  </div>
+</div>
+
+<footer style="position:relative;z-index:1">
+  <strong>Return<em>Analyzer</em> AI</strong> &middot; Module 5 of 6
+</footer>
+
+<script src="/static/js/script.js"></script>
+<script>
+(function () {
+  var NEG = parseInt('{{ data.neg_reviews if data else 0 }}', 10) || 0;
+  var ISSUE_COUNT = parseInt('{{ data.issues|length if data else 0 }}', 10) || 0;
+
+  var savings = Math.floor(NEG * 800 * 45 / 100);
+  var savEl = document.getElementById('savingsVal');
+  if (savEl) savEl.textContent = '\u20B9' + savings.toLocaleString('en-IN');
+
+  var fixEl = document.getElementById('fixCount');
+  if (fixEl) fixEl.textContent = ISSUE_COUNT;
+
+  var cards = document.querySelectorAll('.rec-card-inner');
+  cards.forEach(function (card) {
+    var color = card.getAttribute('data-color') || '#1e6fff';
+    var idx   = parseInt(card.getAttribute('data-idx'), 10) || 0;
+    card.style.borderLeftColor   = color;
+    card.style.animationDelay    = (idx * 0.08).toFixed(2) + 's';
+  });
+
+  var pctLabels = document.querySelectorAll('.pct-label');
+  pctLabels.forEach(function (el) {
+    var color = el.getAttribute('data-color') || '#1e6fff';
+    el.style.color      = color;
+    el.style.fontSize   = '.84rem';
+    el.style.fontWeight = '700';
+  });
+
+  var pills = document.querySelectorAll('.impact-pill');
+  pills.forEach(function (pill) {
+    var idx = parseInt(pill.getAttribute('data-idx'), 10) || 0;
+    if (idx <= 1) {
+      pill.style.background = 'rgba(255,77,109,.1)';
+      pill.style.border     = '1px solid rgba(255,77,109,.25)';
+      pill.style.color      = 'var(--red)';
+    } else if (idx <= 3) {
+      pill.style.background = 'rgba(255,196,71,.1)';
+      pill.style.border     = '1px solid rgba(255,196,71,.25)';
+      pill.style.color      = 'var(--gold)';
+    } else {
+      pill.style.background = 'rgba(0,229,160,.1)';
+      pill.style.border     = '1px solid rgba(0,229,160,.25)';
+      pill.style.color      = 'var(--green)';
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
